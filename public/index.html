@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NoteLock</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7b8cf8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NoteLock">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+:root{--bg:#f7f8fd;--card:#fff;--ink:#1f2433;--mut:#6b7280;--pri:#7b8cf8;--soft:#eceefe;--line:#e8eaf3;--red:#ef4444;--grn:#16a34a;--page:#1c1c1e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141622;--card:#1e2132;--ink:#eef0fb;--mut:#9aa0b8;--soft:#2a2e4a;--line:#2b2f45}}
+:root[data-theme="dark"]{--bg:#141622;--card:#1e2132;--ink:#eef0fb;--mut:#9aa0b8;--soft:#2a2e4a;--line:#2b2f45}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+body{background:var(--page);font:14px/1.4 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center}
+#app{width:100%;max-width:400px;height:100%;max-height:840px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:500px){#app{border-radius:34px;box-shadow:0 20px 60px #0008}}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit;outline:0}
+.scr{flex:1;overflow:auto;padding:22px 20px 16px;display:flex;flex-direction:column}
+.c{align-items:center;text-align:center}
+h1{font-size:26px;font-weight:700;letter-spacing:-.5px}h2{font-size:23px;font-weight:700}
+.mut{color:var(--mut);font-size:13px}.sm{font-size:12px}
+.btn{background:var(--pri);color:#fff;border-radius:14px;padding:14px;font-weight:600;width:100%;box-shadow:0 6px 16px #7b8cf855}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:92px;height:92px;border-radius:28px;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px #7b8cf866}
+.logo .ic{width:40px;height:40px}.logo.s{width:48px;height:48px;border-radius:16px;background:var(--soft);color:var(--pri);box-shadow:none}.logo.s .ic{width:22px;height:22px}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 4px #0000000d;border:1px solid var(--line)}
+.fld{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:46px;width:100%}
+.fld input{flex:1;border:0;background:none;min-width:0}.fld .ic{color:var(--mut)}
+label.l{display:block;text-align:left;font-size:12px;font-weight:600;margin:12px 0 5px;width:100%}
+.dots{display:flex;gap:8px;margin:auto 0 18px}.dots i{width:7px;height:7px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--pri);width:20px}
+.skip{align-self:flex-end;color:var(--mut);font-size:13px}
+.ill{width:170px;height:170px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--pri);margin:60px 0 40px}.ill .ic{width:70px;height:70px;stroke-width:1.3}
+.nav{display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--line);height:64px;padding:0 8px;position:relative;flex:none}
+.nav button{padding:10px;color:var(--mut)}.nav button.on{color:var(--pri)}
+.fab{width:54px;height:54px;border-radius:50%;background:var(--pri)!important;color:#fff!important;display:grid;place-items:center;margin-top:-26px;box-shadow:0 6px 16px #7b8cf877;padding:0!important}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.circ{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.chips{display:flex;gap:8px;overflow:auto;margin:12px 0;flex:none}
+.chip{padding:7px 15px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:12px;white-space:nowrap}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{padding:14px;text-align:left;display:block;width:100%}
+.note b{display:block;margin-bottom:4px}.note p{color:var(--mut);font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.note .f{display:flex;justify-content:space-between;margin-top:10px;color:var(--mut);font-size:11px}
+.badge{display:inline-block;background:var(--pri);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px}
+.tag{background:var(--soft);color:var(--pri);font-size:11px;padding:3px 9px;border-radius:7px}
+.row{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;width:100%}
+.row .ic.l{background:var(--soft);color:var(--pri);padding:8px;width:36px;height:36px;border-radius:50%}.row div{flex:1}.row div b{display:block}
+.empty{margin:auto;text-align:center;color:var(--mut)}.empty .ill{margin:0 auto 16px;width:130px;height:130px}
+.cat{padding:16px;text-align:left}.cat .ic{padding:8px;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--pri);margin-bottom:22px}
+.sw{width:46px;height:26px;border-radius:20px;background:var(--line);position:relative;flex:none}.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}.sw.on{background:var(--pri)}.sw.on:after{left:23px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;margin-top:auto}.pad button{height:62px;font-size:24px;border-radius:14px}.pad button:active{background:var(--soft)}
+.pd{display:flex;gap:14px;margin:22px 0}.pd i{width:12px;height:12px;border-radius:50%;background:var(--line)}.pd i.on{background:var(--pri)}
+.sheet{position:absolute;inset:0;background:#0007;display:flex;align-items:flex-end;z-index:5}.sheet>div{background:var(--bg);width:100%;border-radius:26px 26px 0 0;padding:22px 20px 20px;text-align:center}
+.ed{flex:1;border:0;background:none;resize:none;width:100%;line-height:1.6;min-height:200px}.tt{font-size:24px;font-weight:700;border:0;background:none;width:100%;margin:12px 0 4px}
+.toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:12px;z-index:9}
+.rad{width:20px;height:20px;border:2px solid var(--line);border-radius:50%}.rad.on{border:6px solid var(--pri)}
+.lk{filter:blur(0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const P={lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',home:'<path d="M3 11l9-8 9 8v10H3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',user:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6 19c2-3 10-3 12 0"/>',r:'<path d="M9 6l6 6-6 6"/>',b:'<path d="M15 6l-6 6 6 6"/>',eye:'<path d="M3 3l18 18M10 6a9 9 0 0111 6 9 9 0 01-3 3M6 8a9 9 0 00-3 4 9 9 0 0011 5"/>',work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/>',cart:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l3 12h10l3-8H6"/>',usd:'<path d="M12 2v20M17 6H9a3 3 0 000 6h6a3 3 0 010 6H6"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.500 2-2.500 4M12 17h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bs:'<path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9l4 6M17 9l-4 6"/>',chk:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',tag:'<path d="M3 12V3h9l9 9-9 9z"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',fp:'<path d="M6 10a6 6 0 0112 0v3M9 20c0-3 0-6 3-6s3 3 3 6M4 14v1M12 10v4"/>',book:'<path d="M3 5h7a2 2 0 012 2v13a2 2 0 00-2-2H3zM21 5h-7a2 2 0 00-2 2v13a2 2 0 012-2h7z"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',doc:'<path d="M6 3h8l4 4v14H6z"/>',moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'};
+const I=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24">${P[n]||''}</svg>`;
+const $=s=>document.querySelector(s);
+let st={};try{st=JSON.parse(localStorage.getItem('nl2')||'{}')}catch(e){}
+const now=Date.now(),H=36e5;
+const S=Object.assign({scr:'splash',ob:0,notes:[
+{id:1,t:'Project Alpha Ideas',b:'Review the security protocols and update the encryption keys before the Q3 audit meeting.\n\nKey objectives:\n- Update SSL certificates\n- Run penetration testing\n- Document API changes',c:'Work',lock:0,imp:1,ts:now-12e4},
+{id:2,t:'Grocery List',b:'Milk (Oat)\nEggs\nSourdough bread',c:'Shopping',lock:0,ts:now-H},
+{id:3,t:'Bank Details',b:'Chase: **** 4455\nRouting: *****8989\nPIN: ****',c:'Finance',lock:1,ts:now-26*H},
+{id:4,t:'Meeting Notes',b:'Discuss Q3 roadmap adjustments based on user feedback from the beta testing phase.',c:'Work',lock:0,ts:now-5*24*H}],
+cats:['Work','Personal','Finance','Health','Shopping'],cat:'All',pin:'',set:{face:1,hide:1,shots:0,destruct:0,auto:'Immediately'},recent:['Project Alpha','Bank credentials','Wifi passwords'],vault:null,enc:[],fail:0},st);S.scr='splash';S.ob=0;if(S.vault)S.notes=[];
+let tmp='',buf='',mode='',cur=null,sheet=null,toast='',q='',edit=false,email='';
+let KEY=null,TOK=null,hid=0,busy=0,OAUTH=0,pt;
+try{TOK=JSON.parse(localStorage.getItem('nli')||'null')}catch(e){}
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const dk=async(pin,salt)=>{const m=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+const enc=async(o,k=KEY)=>{const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+'.'+b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(o)))))};
+const dec=async(s,k=KEY)=>{const[a,b]=s.split('.');return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(a)},k,ub(b))))};
+const tryPin=async pin=>{try{const k=await dk(pin,ub(S.vault.salt));return(await dec(S.vault.chk,k))==='ok'?k:null}catch(e){return null}};
+async function newVault(pin){const salt=crypto.getRandomValues(new Uint8Array(16));KEY=await dk(pin,salt);S.vault={salt:b64(salt),chk:await enc('ok')}}
+async function load(){S.notes=await Promise.all(S.enc.map(async n=>({id:n.id,ts:n.ts,...await dec(n.d)})))}
+async function save(){try{if(KEY)S.enc=await Promise.all(S.notes.map(async n=>{const{id,ts,...r}=n;return{id,ts,d:await enc(r)}}));
+localStorage.setItem('nl2',JSON.stringify({cats:S.cats,set:S.set,recent:S.recent,vault:S.vault,enc:S.enc,fail:S.fail}));push()}catch(e){}}
+function lock(){if(!KEY)return;KEY=null;S.notes=[];cur=null;mode='vault';buf='';go('pin')}
+function setTok(j,em){TOK={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1e3,email:em||(TOK&&TOK.email)||''};try{localStorage.setItem('nli',JSON.stringify(TOK))}catch(e){}}
+async function tok(){if(!TOK)return null;if(Date.now()>TOK.exp-6e4){const r=await fetch('/.netlify/identity/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(TOK.rt)});if(!r.ok){TOK=null;localStorage.removeItem('nli');return null}setTok(await r.json())}return TOK.at}
+async function api(m,b){const t=await tok();if(!t)throw 0;const r=await fetch('/.netlify/functions/vault',{method:m,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(r.status==404)return null;if(!r.ok)throw r.status;return r.json()}
+const push=()=>{if(!TOK||!S.vault)return;clearTimeout(pt);pt=setTimeout(()=>api('PUT',{vault:S.vault,enc:S.enc,cats:S.cats,u:Date.now()}).catch(()=>{}),1500)};
+async function ident(p,body,form){const r=await fetch('/.netlify/identity/'+p,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||'Gagal ('+r.status+')');return j}
+async function after(){if(KEY){await save();go('home');return}
+if(!S.vault){try{const d=await api('GET');if(d&&d.vault){S.vault=d.vault;S.enc=d.enc||[];S.cats=d.cats||S.cats;S.notes=[]}}catch(e){}}
+mode=S.vault?'vault':'set';buf='';go('pin')}
+const applyTheme=()=>{const r=document.documentElement,t=S.set.theme||'system';if(t=='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t=='dark'||(t=='system'&&matchMedia('(prefers-color-scheme:dark)').matches))?'#141622':'#7b8cf8'};
+const bk=(to,t)=>`<div class="hd" style="justify-content:flex-start;gap:12px;align-items:center"><button class="circ" data-a="go" data-v="${to}">${I('b')}</button><h2>${t}</h2></div>`;
+const ago=t=>{const m=(Date.now()-t)/6e4;return m<60?Math.max(1,m|0)+'m ago':m<1440?(m/60|0)+'h ago':m<2880?'Yesterday':new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short'})};
+const catIc={Work:'work',Personal:'user',Finance:'usd',Health:'heart',Shopping:'cart'};
+const nav=a=>`<div class="nav"><button class="${a=='home'?'on':''}" data-a="go" data-v="home">${I('home')}</button><button class="${a=='search'?'on':''}" data-a="go" data-v="search">${I('search')}</button><button class="fab" data-a="new">${I('plus')}</button><button class="${a=='cats'?'on':''}" data-a="go" data-v="cats">${I('layers')}</button><button class="${a=='set'?'on':''}" data-a="go" data-v="set">${I('set')}</button></div>`;
+const noteCard=n=>`<button class="card note" data-a="open" data-v="${n.id}">${n.imp?'<span class="badge">IMPORTANT</span> ':''}<b>${esc(n.t)}</b><p>${n.lock?'••••••••••':esc(n.b)}</p><div class="f"><span>${ago(n.ts)}</span>${n.lock?I('lock'):''}</div></button>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dots=n=>`<div class="pd">${[0,1,2,3].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+const pad=`<div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="k" data-v="${k}">${k}</button>`).join('')}</div>`;
+const sw=(k,l,d,ic)=>`<button class="row" data-a="tg" data-v="${k}">${I(ic,'l')}<div><b>${l}</b><span class="mut sm">${d}</span></div><span class="sw ${S.set[k]?'on':''}"></span></button>`;
+const form=(sign)=>`<div class="scr c"><div class="logo s">${I('lock')}</div><h2 style="margin-top:14px">${sign?'Create Account':'Welcome back'}</h2><p class="mut sm" style="margin:4px 0 8px">${sign?'Start securing your notes today':'Enter your details to access your secure notes.'}</p>${sign?'<label class="l">Full Name</label><div class="fld"><input id="fn" placeholder="John Doe"></div>':''}<label class="l">Email Address</label><div class="fld"><input id="em" type="email" placeholder="name@example.com"></div><label class="l">Password</label><div class="fld"><input id="pw" type="password" placeholder="••••••••"><button data-a="eye">${I('eye')}</button></div>${sign?'<label class="sm mut" style="margin:14px 0;text-align:left;width:100%"><input type="checkbox"> I agree to the Terms and Privacy Policy</label>':'<div style="height:20px"></div>'}<button class="btn" data-a="auth">${sign?'Sign Up':'Login'}</button><p class="mut sm" style="margin:18px 0">${sign?'Already have an account? <a data-a="go" data-v="login" style="color:var(--pri)">Log In</a>':'Don\'t have an account? <a data-a="go" data-v="signup" style="color:var(--pri)">Sign up</a>'}</p><button class="mut sm" data-a="local" style="margin-bottom:12px">Pakai tanpa akun (lokal saja)</button><p class="mut sm">Or continue with</p><div style="display:flex;gap:12px;margin-top:12px;width:100%"><button class="card row" style="justify-content:center" data-a="goog"><b>G</b> Google</button><button class="card row" style="justify-content:center" data-a="t" data-v="Apple belum didukung Netlify Identity"><b>Apple</b></button></div></div>`;
+const ob=[['shield','Secure Your Thoughts','Military-grade encryption for every single word you write.'],['layers','Effortless Organization','Tag, search, and find your notes in seconds.'],['fp','Privacy Anywhere','Access your secure vault from any device with ease.']];
+function V(){const s=S.scr;
+if(s=='splash')return`<div class="scr c" style="justify-content:center"><div class="logo">${I('lock')}</div><h1 style="margin-top:18px">NoteLock</h1><p class="mut sm" style="letter-spacing:2px">SECURE. PRIVATE. YOURS.</p></div>`;
+if(s=='ob'){const o=ob[S.ob];return`<div class="scr c"><button class="skip" data-a="go" data-v="signup">Skip</button><div class="ill">${I(o[0])}</div><h1>${o[1]}</h1><p class="mut" style="margin-top:10px;max-width:240px">${o[2]}</p><div class="dots">${[0,1,2].map(i=>`<i class="${i==S.ob?'on':''}"></i>`).join('')}</div><button class="btn" data-a="next">${S.ob==2?'Get Started':'Next'}</button></div>`}
+if(s=='signup')return form(1);if(s=='login')return form(0);
+if(s=='pin')return`<div class="scr c"><div class="logo s" style="margin-top:30px;border-radius:50%">${I('lock')}</div><h2 style="margin-top:14px">${{vault:'Unlock NoteLock',unlock:'Locked Note'}[mode]||'Set Security PIN'}</h2><p class="mut sm">${{vault:'Enter your PIN to decrypt your notes',unlock:'Enter your PIN to unlock',confirm:'Confirm your PIN'}[mode]||'Enter a code to protect your notes'}</p>${dots(buf.length)}${pad}${mode=='unlock'?'<button data-a="cancelpin" style="color:var(--pri);margin-top:10px">Cancel</button>':''}</div>`;
+if(s=='home'){const l=S.notes.filter(n=>S.cat=='All'||n.c==S.cat).sort((a,b)=>b.ts-a.ts);return`<div class="scr"><div class="hd"><div><h1>My Notes</h1><span class="mut sm">${S.notes.length} secured notes</span></div><button class="circ" data-a="go" data-v="set">${I('user')}</button></div><button class="fld mut" data-a="go" data-v="search">${I('search')}Search secure notes...</button><div class="chips">${['All',...S.cats.slice(0,4)].map(c=>`<button class="chip ${S.cat==c?'on':''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div>${l.length?`<div class="grid">${l.map(noteCard).join('')}</div>`:`<div class="empty"><div class="ill">${I('lock')}</div><b style="color:var(--ink)">No notes found</b><p class="sm" style="margin-top:6px">Tap the plus button to create your first secure note</p></div>`}</div>`+nav('home')}
+if(s=='cats')return`<div class="scr"><div class="hd"><div><h1>Categories</h1><span class="mut sm">Organize your secure notes</span></div><button class="circ" data-a="addcat">${I('plus')}</button></div><div class="grid">${S.cats.map(c=>`<button class="card cat" data-a="cat2" data-v="${c}">${I(catIc[c]||'tag')}<b>${esc(c)}</b><div class="mut sm">${S.notes.filter(n=>n.c==c).length} notes</div></button>`).join('')}<button class="cat card" data-a="addcat" style="border-style:dashed;text-align:center;color:var(--mut);box-shadow:none;background:none"><div style="margin-top:30px">+<br>New Category</div></button></div></div>`+nav('cats');
+if(s=='search'){return`<div class="scr"><div class="hd"><div><h1>Search</h1><span class="mut sm">Find notes & files</span></div></div><label class="fld">${I('search')}<input id="q" value="${esc(q)}" placeholder="Search by keyword, tag, or date..." autocomplete="off"></label><div id="res">${resHTML()}</div></div>`+nav('search')}
+if(s=='note'){const n=cur;return`<div class="scr"><div class="hd"><button class="circ" data-a="go" data-v="home">${I('b')}</button><button data-a="edit" style="color:var(--pri)">Edit</button></div>${n.imp?'<span class="badge" style="align-self:flex-start">IMPORTANT</span>':''}<h1 style="margin:8px 0 4px">${esc(n.t)}</h1><p class="mut sm"><span class="tag">${esc(n.c)}</span> ${new Date(n.ts).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</p><div class="card" style="padding:16px;margin:16px 0;white-space:pre-wrap;line-height:1.6">${esc(n.b)}</div><button class="mut sm" data-a="del" style="color:var(--red)">${I('trash')} Delete note</button></div>`}
+if(s=='editor'){const n=cur||{t:'',b:'',c:S.cats[0],lock:0};return`<div class="scr"><div class="hd" style="align-items:center"><button class="mut" data-a="go" data-v="${cur?'note':'home'}">Cancel</button><b>${cur?'Edit Note':'New Note'}</b><button data-a="savenote" style="color:var(--pri);font-weight:600">${cur?'Update':'Save'}</button></div><input class="tt" id="nt" placeholder="Title..." value="${esc(n.t)}"><p class="mut sm">${new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</p><textarea class="ed" id="nb" placeholder="Start writing...">${esc(n.b)}</textarea><p class="mut sm" style="margin:8px 0">CATEGORY</p><div class="chips" id="cc">${S.cats.map(c=>`<button class="chip ${(tmp||n.c)==c?'on':''}" data-a="ec" data-v="${c}">${c}</button>`).join('')}</div><button class="row card" data-a="el"><div><b>${I('lock')} Lock this note</b><span class="mut sm">Require PIN to open</span></div><span class="sw ${(tmpL??n.lock)?'on':''}"></span></button></div>`}
+if(s=='set')return`<div class="scr"><div class="hd"><div><h1>Settings</h1><span class="mut sm">App preferences</span></div></div><div style="display:grid;gap:10px">${[['user','Account','Manage profile & subscription','go','acct'],['shield','Security & PIN','Biometrics & passcode','go','sec'],['timer','Auto-Lock',S.set.auto,'go','auto'],['moon','Appearance',({light:'Light',dark:'Dark',system:'System'})[S.set.theme||'system'],'go','theme'],['bell','Notifications','Alerts & sounds','t','Notifications dibuka'],['help','Help & Support','FAQs & contact','t','Help & Support dibuka']].map(r=>`<button class="card row" data-a="${r[3]}" data-v="${r[4]}">${I(r[0],'l')}<div><b>${r[1]}</b><span class="mut sm">${r[2]}</span></div>${I('r')}</button>`).join('')}</div><p class="mut sm" style="text-align:center;margin-top:20px">NoteLock v2.4.0</p><button data-a="out" style="color:var(--red);margin-top:6px;font-size:13px">Sign Out</button></div>`+nav('set');
+if(s=='acct')return`<div class="scr">${bk('set','Account')}<div class="card" style="padding:18px"><b>${esc(TOK?TOK.email:'Belum login')}</b><p class="mut sm">${S.notes.length} notes · AES-256-GCM</p></div><div style="display:grid;gap:10px;margin-top:14px">${TOK?'<button class="btn" data-a="sync">Sync now</button><button class="card row" data-a="out"><b style="color:var(--red)">Log out</b></button>':'<button class="btn" data-a="go" data-v="login">Login untuk sinkronisasi</button>'}</div><p class="mut sm" style="margin-top:14px">Hanya data terenkripsi yang dikirim ke server. PIN tidak pernah meninggalkan perangkat.</p></div>`+nav('set');
+if(s=='theme')return`<div class="scr">${bk('set','Appearance')}<div style="display:grid;gap:10px">${[['light','Light'],['dark','Dark'],['system','System default']].map(o=>`<button class="card row" data-a="th" data-v="${o[0]}"><div><b style="font-weight:500">${o[1]}</b></div><span class="rad ${(S.set.theme||'system')==o[0]?'on':''}"></span></button>`).join('')}</div></div>`+nav('set');
+if(s=='auto')return`<div class="scr"><div class="hd" style="justify-content:flex-start;gap:12px;align-items:center"><button class="circ" data-a="go" data-v="set">${I('b')}</button><h2>Auto Lock</h2></div><div style="display:grid;gap:10px">${['Immediately','After 1 minute','After 5 minutes','Never'].map(o=>`<button class="card row" data-a="al" data-v="${o}"><div><b style="font-weight:500">${o}</b></div><span class="rad ${S.set.auto==o?'on':''}"></span></button>`).join('')}</div><p class="mut sm" style="margin-top:16px">Choosing "Immediately" will require authentication every time you switch back to the app. "Never" is not recommended for maximum security.</p></div>`+nav('set');
+if(s=='sec')return`<div class="scr"><div class="hd" style="justify-content:flex-start;gap:12px;align-items:center"><button class="circ" data-a="go" data-v="set">${I('b')}</button><h2>Security</h2></div><p class="mut sm" style="margin:6px 0">ACCESS</p><div class="card">${sw('face','FaceID Login','Use FaceID to unlock app','user')}<button class="row" data-a="chpin">${I('lock','l')}<div><b>Change Passcode</b><span class="mut sm">Update your 4-digit PIN</span></div>${I('r')}</button></div><p class="mut sm" style="margin:14px 0 6px">PRIVACY</p><div class="card">${sw('hide','Hide Content','Blur screen in App Switcher','eye')}${sw('shots','Allow Screenshots','Enable taking screenshots','doc')}</div><p style="margin:14px 0 6px;color:var(--red)" class="sm">ADVANCED SECURITY</p><div class="card">${sw('destruct','Self-Destruct','Erase data after 10 failed attempts','warn')}</div><p class="mut sm" style="margin-top:10px">Enabling Self-Destruct will permanently delete all locally stored notes and keys if the passcode is entered incorrectly 10 times. This action cannot be undone.</p></div>`+nav('set');
+}
+function resHTML(){const k=q.trim().toLowerCase();if(!k)return`<div style="display:flex;justify-content:space-between;margin:18px 0 8px"><b>Recent Searches</b><button class="sm" style="color:var(--pri)" data-a="clr">Clear All</button></div><div class="card">${S.recent.map((r,i)=>`<div class="row" style="padding:11px 14px">${I('clock')}<div class="sm" data-a="rs" data-v="${esc(r)}" style="cursor:pointer">${esc(r)}</div><button data-a="rm" data-v="${i}">${I('x')}</button></div>`).join('')||'<p class="mut sm" style="padding:14px">No recent searches</p>'}</div><b style="display:block;margin:18px 0 8px">Suggested Tags</b><div class="chips" style="flex-wrap:wrap">${S.cats.map(c=>`<button class="tag" data-a="rs" data-v="${c}">#${c.toLowerCase()}</button>`).join('')}</div><b style="display:block;margin:14px 0 8px">Browse by Type</b><div class="grid">${[['doc','Text Notes'],['cam','Images'],['mic','Voice'],['lock','Passwords']].map(t=>`<button class="card row" data-a="t" data-v="${t[0]=='doc'?'Semua catatan teks':'Segera hadir'}">${I(t[0],'l')}<b>${t[1]}</b></button>`).join('')}</div>`;
+const r=S.notes.filter(n=>(n.t+(n.lock?'':n.b)+n.c).toLowerCase().includes(k));return r.length?`<div class="grid" style="margin-top:16px">${r.map(noteCard).join('')}</div>`:`<p class="empty" style="margin-top:50px">No notes match "${esc(q)}"</p>`}
+let tmpL;
+function R(){const a=$('#app');a.innerHTML=V()+(sheet=='cat'?`<div class="sheet"><div><h2>New Category</h2><div class="fld" style="margin:14px 0"><input id="cn" placeholder="Category name" autofocus></div><button class="btn" data-a="mkcat">Add category</button></div></div>`:'')+(toast?`<div class="toast">${toast}</div>`:'');if(S.scr=='search'){const i=$('#q');i&&i.addEventListener('input',e=>{q=e.target.value;$('#res').innerHTML=resHTML()});i&&i.addEventListener('keydown',e=>{if(e.key=='Enter'&&q.trim()){S.recent=[q.trim(),...S.recent.filter(x=>x!=q.trim())].slice(0,5);save()}})}}
+const go=s=>{S.scr=s;R()};
+const T=m=>{toast=m;R();setTimeout(()=>{toast='';R()},1600)};
+const open=n=>{cur=n;go('note')};
+function key(k){if(busy)return;if(k=='⌫')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;R();if(buf.length<4)return;
+busy=1;setTimeout(async()=>{const p=buf;buf='';try{
+if(mode=='set'){tmp=p;mode='confirm';R()}
+else if(mode=='confirm'){if(p==tmp){await newVault(p);await save();go('home')}else{mode='set';T('PIN tidak sama, ulangi')}}
+else{const k2=await tryPin(p);if(!k2){S.fail++;if(S.set.destruct&&S.fail>=10){localStorage.clear();location.reload();return}save();T('PIN salah ('+S.fail+')')}
+else{S.fail=0;if(mode=='vault'){KEY=k2;await load();go('home')}else open(cur)}}}finally{busy=0}},60)}
+const A={
+go:v=>{if(v=='search')q='';go(v)},next:()=>{if(S.ob<2){S.ob++;R()}else go('signup')},
+auth:async()=>{const e=($('#em')||{}).value,p=($('#pw')||{}).value;if(!e||!p){T('Isi email dan password');return}email=e;
+try{if(S.scr=='signup'){const j=await ident('signup',JSON.stringify({email:e,password:p,data:{full_name:($('#fn')||{}).value}}));if(!j.access_token){T('Cek email untuk konfirmasi, lalu login');go('login');return}setTok(j,e)}
+else setTok(await ident('token','grant_type=password&username='+encodeURIComponent(e)+'&password='+encodeURIComponent(p),1),e)}catch(x){T(x.message);return}
+await after()},
+eye:()=>{const p=$('#pw');p.type=p.type=='password'?'text':'password'},
+k:v=>key(v),cancelpin:()=>{buf='';go('home')},
+cat:v=>{S.cat=v;R()},cat2:v=>{S.cat=v;go('home')},
+addcat:()=>{sheet='cat';R()},mkcat:()=>{const v=$('#cn').value.trim();if(v&&!S.cats.includes(v))S.cats.push(v);sheet=null;save();R()},
+open:v=>{const n=S.notes.find(x=>x.id==v);if(n.lock){cur=n;mode='unlock';buf='';go('pin')}else open(n)},
+new:()=>{cur=null;tmp='';tmpL=undefined;go('editor')},edit:()=>{tmp='';tmpL=undefined;go('editor')},
+ec:v=>{tmp=v;const t=$('#nt').value,b=$('#nb').value;draft={t,b};R();$('#nt').value=t;$('#nb').value=b},
+el:()=>{const n=cur||{lock:0};tmpL=!(tmpL??n.lock);const t=$('#nt').value,b=$('#nb').value;R();$('#nt').value=t;$('#nb').value=b},
+savenote:()=>{const t=$('#nt').value.trim(),b=$('#nb').value;if(!t&&!b.trim()){T('Tulis sesuatu dulu');return}
+const c=tmp||(cur&&cur.c)||S.cats[0],l=+(tmpL??(cur?cur.lock:0));
+if(cur){Object.assign(cur,{t:t||'Untitled',b,c,lock:l,ts:Date.now()})}else{cur={id:Date.now(),t:t||'Untitled',b,c,lock:l,ts:Date.now()};S.notes.push(cur)}
+save();go('note')},
+del:()=>{S.notes=S.notes.filter(n=>n!=cur);save();go('home')},
+tg:v=>{S.set[v]=+!S.set[v];save();R()},al:v=>{S.set.auto=v;save();R()},
+chpin:()=>{mode='set';buf='';go('pin')},
+out:()=>{TOK=null;try{localStorage.removeItem('nli')}catch(e){}if(KEY)lock();else go('login')},t:v=>T(v),
+goog:()=>{location.href='/.netlify/identity/authorize?provider=google'},
+local:()=>{mode=S.vault?'vault':'set';buf='';go('pin')},
+sync:async()=>{try{await save();await api('PUT',{vault:S.vault,enc:S.enc,cats:S.cats,u:Date.now()});T('Tersinkron')}catch(e){T('Sinkron gagal, cek koneksi/login')}},
+th:v=>{S.set.theme=v;applyTheme();save();R()},
+rs:v=>{q=v;R();$('#q').focus()},rm:v=>{S.recent.splice(v,1);save();$('#res').innerHTML=resHTML()},clr:()=>{S.recent=[];save();$('#res').innerHTML=resHTML()}};
+let draft;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v)});
+if(location.hash.includes('access_token=')){const q2=new URLSearchParams(location.hash.slice(1)),at=q2.get('access_token');let em='';try{em=JSON.parse(atob(at.split('.')[1])).email||''}catch(e){}setTok({access_token:at,refresh_token:q2.get('refresh_token'),expires_in:+q2.get('expires_in')},em);history.replaceState(null,'',location.pathname);OAUTH=1}
+document.addEventListener('visibilitychange',()=>{const a=S.set.auto;if(document.hidden)hid=Date.now();else if(KEY&&a!='Never'&&Date.now()-hid>=({'Immediately':0,'After 1 minute':6e4,'After 5 minutes':3e5}[a]||0))lock()});
+applyTheme();R();
+setTimeout(()=>{if(OAUTH)after();else if(S.vault){mode='vault';buf='';go('pin')}else go('ob')},1600);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
